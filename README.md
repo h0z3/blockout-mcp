@@ -102,4 +102,6 @@ Set `BLOCKOUT_SITE` to point at another asset host.
 
 ## License
 
-Code: MIT. Assets: CC0, free for any use.
+- **Assets:** CC0 1.0 (public domain). Free for any use, including commercial.
+- **Server code:** see [LICENSE](LICENSE). Free for personal, educational and non-commercial use, and for businesses under USD 250,000 annual revenue. Larger businesses need a commercial license.
+- Versions released before this change stay under MIT.

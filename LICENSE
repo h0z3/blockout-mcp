@@ -1,9 +1,22 @@
-MIT License
+Blockout MCP Server License (DRAFT, pending legal review)
 
-Copyright (c) 2026 h0z3
+Copyright (c) 2026 h0z3. All rights reserved except as granted below.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+1. Scope. This license covers the blockout-mcp server software (the "Software"): the code in this repository, excluding the 3D assets. The 3D assets served by the library are licensed separately under CC0 1.0 Universal and are NOT restricted by this license.
 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+2. Free use. You may use, copy, modify, and run the Software at no charge if, in the last 12 months, your revenue (or, for an individual, your personal and business income from any source, including the work this software supports) was under USD 250,000, and in every case for personal, educational, research, and non-commercial use.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+3. Commercial use. If you exceed the threshold in section 2 and use the Software in a business, you need a commercial license. Request one through the project page on GitHub (github.com/h0z3/blockout-mcp).
+
+4. Restrictions. You may not:
+   a. offer the Software as a hosted or managed service to third parties without a commercial license;
+   b. redistribute modified or unmodified copies for a fee without a commercial license;
+   c. remove this notice.
+
+5. Hosted endpoint. Any hosted MCP endpoint operated by the copyright holder is governed by its own terms of service, including usage quotas. Those terms are not part of this license.
+
+6. No warranty. The Software is provided "as is", without warranty of any kind.
+
+7. Termination. Your rights end automatically if you breach this license.
+
+Versions released under the MIT license before this change remain available under the MIT license.
