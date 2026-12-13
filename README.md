@@ -10,6 +10,12 @@ Tools:
 
 The models are served from the public site, so this repo has no 3D files.
 
+## Why this exists
+
+An AI agent that needs a chair, a tree or a whole street usually builds it from scratch: many tool calls, a lot of output tokens, and minutes of waiting. Each result is also different, so scenes do not match each other.
+
+blockout-mcp lets the agent **fetch** a ready model instead. One search, one URL, one download. The models are already checked (under 500 faces, real-world meters, origin at the floor center, front facing -Y), so they drop straight into Blender, Unity, Unreal or three.js without cleanup. The result is cheaper per task, faster, and every asset in a scene has the same style.
+
 ## Run
 
 ```powershell
