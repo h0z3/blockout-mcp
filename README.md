@@ -4,6 +4,8 @@
 
 **Free low-poly 3D assets for AI agents, one MCP call away.**
 
+> **Coming soon:** the hosted MCP endpoint is not open yet. For now, run the server locally (see [Run it](#run-it)).
+
 <img src="https://blockout-lowpoly.web.app/scenes/street.png" alt="Main Street at golden hour, built from blockout assets" width="720">
 
 <sub>Every scene here is built from the free CC0 library. Ready to drop into Blender, Unity, Unreal or three.js.</sub>
