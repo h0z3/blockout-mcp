@@ -1,22 +1,80 @@
+<div align="center">
+
 # blockout-mcp
 
-A read-only [MCP](https://modelcontextprotocol.io) server for the **blockout** library: free, CC0 low-poly 3D assets (GLB, meters, under 500 faces) that AI agents can search and download.
+**Free low-poly 3D assets for AI agents, one MCP call away.**
 
-Tools:
-- `blockout_search_assets`: find assets by words, family, and height.
-- `blockout_get_asset`: size, faces, params and the GLB URL for one asset.
-- `blockout_list_families`: families and how many assets each has.
-- `blockout_list_scenes` / `blockout_get_scene`: ready-made scenes as one GLB.
+<img src="https://blockout-lowpoly.web.app/scenes/street.png" alt="Main Street at golden hour, built from blockout assets" width="720">
 
-The models are served from the public site, so this repo has no 3D files.
+<sub>Every scene here is built from the free CC0 library. Ready to drop into Blender, Unity, Unreal or three.js.</sub>
 
-## Why this exists
+</div>
 
-An AI agent that needs a chair, a tree or a whole street usually builds it from scratch: many tool calls, a lot of output tokens, and minutes of waiting. Each result is also different, so scenes do not match each other.
+---
 
-blockout-mcp lets the agent **fetch** a ready model instead. One search, one URL, one download. The models are already checked (under 500 faces, real-world meters, origin at the floor center, front facing -Y), so they drop straight into Blender, Unity, Unreal or three.js without cleanup. The result is cheaper per task, faster, and every asset in a scene has the same style.
+## Why it matters
 
-## Run
+An agent that needs a chair, a tree or a whole street usually builds it from scratch: many tool calls, a lot of output tokens, and minutes of waiting. Each result looks different, so the scene does not match.
+
+**blockout-mcp lets the agent fetch a checked model instead.** One search, one URL, one download. Every model is:
+
+- in **real-world meters**, origin at the floor center, facing -Y
+- under **500 faces**, one consistent style
+- **CC0**: no attribution, no license checks
+
+## What the library has
+
+| | |
+|---|---|
+| Assets | **2,534** GLB models |
+| Ready-made scenes | **30** (street, harbor, farm, park, living room, kitchen...) |
+| Families | **124** (chair, booth, boardwalk, wagon, fridge, tree...) |
+| Kits | **30** (diner, western, hospital, supermarket, garden...) |
+
+## Scenes
+
+| | | |
+|---|---|---|
+| <img src="https://blockout-lowpoly.web.app/scenes/harbor.png" width="240"><br>**Little harbor** | <img src="https://blockout-lowpoly.web.app/scenes/forest_camp.png" width="240"><br>**Campfire night** | <img src="https://blockout-lowpoly.web.app/scenes/living_room.png" width="240"><br>**Sunday living room** |
+| <img src="https://blockout-lowpoly.web.app/scenes/farm.png" width="240"><br>**Family farm** | <img src="https://blockout-lowpoly.web.app/scenes/park.png" width="240"><br>**City park** | <img src="https://blockout-lowpoly.web.app/scenes/kitchen.png" width="240"><br>**Home kitchen** |
+
+## An example call
+
+Ask for a chair:
+
+```json
+{"tool": "blockout_search_assets", "arguments": {"query": "cafe chair", "limit": 1}}
+```
+
+Get back a size and a download link:
+
+```json
+{
+  "id": "chair_cafe",
+  "name": "Café chair",
+  "family": "chair",
+  "dims_m": [0.4, 0.478, 0.869],
+  "faces": 86,
+  "glb_url": "https://blockout-lowpoly.web.app/assets/chair_cafe.glb",
+  "thumb_url": "https://blockout-lowpoly.web.app/assets/thumbs/chair_cafe.webp"
+}
+```
+
+<img src="https://blockout-lowpoly.web.app/assets/thumbs/chair_cafe.webp" alt="Café chair" width="160">
+
+The agent downloads `glb_url` with one `curl`. The file needs no checking.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `blockout_search_assets` | Find assets by words, family and height |
+| `blockout_get_asset` | Size, faces, params and GLB URL for one asset |
+| `blockout_list_families` | Families and how many assets each has |
+| `blockout_list_scenes` | Ready-made scenes with cover images |
+| `blockout_get_scene` | One scene: its GLB and the assets it uses |
+
+## Run it
 
 ```powershell
 pip install -r requirements.txt
@@ -31,12 +89,15 @@ Add it to Claude Code:
 claude mcp add --transport http blockout http://127.0.0.1:8792/mcp
 ```
 
-Set `BLOCKOUT_SITE` to use another asset host.
+Set `BLOCKOUT_SITE` to point at another asset host.
 
-## Status
+> **Hosted endpoint: coming soon.** Until then, run it locally.
 
-Hosted endpoint: coming soon. Until then, run it locally.
+## Links
+
+- Library and scenes: [blockout-lowpoly.web.app](https://blockout-lowpoly.web.app)
+- Custom domain: [poly.hoze.studio](https://poly.hoze.studio)
 
 ## License
 
-Code: MIT. Assets: CC0 (no attribution required).
+Code: MIT. Assets: CC0, free for any use.
