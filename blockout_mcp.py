@@ -18,7 +18,8 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 SITE = os.environ.get("BLOCKOUT_SITE", "https://blockout-lowpoly.web.app").rstrip("/")
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8792
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", "8792"))
+HOST = os.environ.get("BLOCKOUT_HOST", "127.0.0.1")
 CACHE_SECONDS = 600
 _cache: dict[str, Any] = {}
 
@@ -131,10 +132,10 @@ def get_scene(scene_id: str) -> dict[str, Any]:
 
 
 def build_app():
-    app = mcp.streamable_http_app(stateless_http=True, json_response=True, host="127.0.0.1")
+    app = mcp.streamable_http_app(stateless_http=True, json_response=True, host=HOST)
     return app
 
 
 if __name__ == "__main__":
-    print(f"blockout-mcp on http://127.0.0.1:{PORT}/mcp  (assets from {SITE})", flush=True)
-    uvicorn.run(build_app(), host="127.0.0.1", port=PORT, log_level="warning")
+    print(f"blockout-mcp on http://{HOST}:{PORT}/mcp  (assets from {SITE})", flush=True)
+    uvicorn.run(build_app(), host=HOST, port=PORT, log_level="warning")
