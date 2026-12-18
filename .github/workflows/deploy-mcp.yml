@@ -1,0 +1,51 @@
+name: Deploy MCP server
+
+on:
+  push:
+    branches: [live]
+    paths: ["blockout_mcp.py", "requirements.txt", "Dockerfile"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-mcp
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare SSH key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Copy files to server
+        run: |
+          tar -cz Dockerfile requirements.txt blockout_mcp.py \
+            | ssh -i ~/.ssh/id_ed25519 hoze@"${{ secrets.DEPLOY_HOST }}" \
+                'mkdir -p ~/blockout-mcp-deploy && cd ~/blockout-mcp-deploy && tar -xz'
+
+      - name: Rebuild and restart container
+        run: |
+          ssh -i ~/.ssh/id_ed25519 hoze@"${{ secrets.DEPLOY_HOST }}" '
+            cd ~/blockout-mcp-deploy &&
+            docker build -t blockout-mcp . &&
+            (docker rm -f blockout-mcp || true) &&
+            docker run -d --name blockout-mcp --restart unless-stopped \
+              -p 127.0.0.1:8793:8792 blockout-mcp
+          '
+
+      - name: Verify live
+        run: |
+          sleep 6
+          code=$(curl -s -o /dev/null -w "%{http_code}" -m 15 -X POST \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json, text/event-stream" \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            https://mcp.hoze.studio/mcp)
+          echo "MCP initialize -> $code"
+          test "$code" = "200"
