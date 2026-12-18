@@ -1,0 +1,11 @@
+name: diag
+on: workflow_dispatch
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s -m 5 https://api.ipify.org; echo
+          timeout 10 bash -c "</dev/tcp/${{ secrets.DEPLOY_HOST }}/22" && echo P22 OK || echo P22 FAIL
+          timeout 10 bash -c "</dev/tcp/${{ secrets.DEPLOY_HOST }}/443" && echo P443 OK || echo P443 FAIL
+          echo -n "${{ secrets.DEPLOY_HOST }}" | wc -c
