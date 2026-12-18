@@ -4,7 +4,7 @@
 
 **Free low-poly 3D assets for AI agents, one MCP call away.**
 
-> **Coming soon:** the hosted MCP endpoint is not open yet. For now, run the server locally (see [Run it](#run-it)).
+> **Hosted endpoint is live:** connect to `https://mcp.hoze.studio/mcp` (no install). Or run it locally, see [Run it](#run-it).
 
 <img src="https://blockout-lowpoly.web.app/scenes/street.png" alt="Main Street at golden hour, built from blockout assets" width="720">
 
@@ -76,7 +76,17 @@ The agent downloads `glb_url` with one `curl`. The file needs no checking.
 | `blockout_list_scenes` | Ready-made scenes with cover images |
 | `blockout_get_scene` | One scene: its GLB and the assets it uses |
 
-## Run it
+## Connect
+
+**Hosted (recommended):** `https://mcp.hoze.studio/mcp`
+
+Add it to Claude Code:
+
+```powershell
+claude mcp add --transport http blockout https://mcp.hoze.studio/mcp
+```
+
+## Run it locally
 
 ```powershell
 pip install -r requirements.txt
@@ -85,15 +95,11 @@ python blockout_mcp.py 8792
 
 MCP endpoint: `http://127.0.0.1:8792/mcp`
 
-Add it to Claude Code:
-
 ```powershell
 claude mcp add --transport http blockout http://127.0.0.1:8792/mcp
 ```
 
-Set `BLOCKOUT_SITE` to point at another asset host.
-
-> **Hosted endpoint: coming soon.** Until then, run it locally.
+Set `BLOCKOUT_SITE` to point at another asset host. Set `BLOCKOUT_HOST` (default `127.0.0.1`) and `PORT` for server hosting; the included `Dockerfile` uses `0.0.0.0:8792`.
 
 ## Links
 
