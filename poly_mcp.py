@@ -1,10 +1,10 @@
-"""blockout-mcp: read-only MCP server for the free CC0 low-poly asset library.
+"""poly-mcp: read-only MCP server for the free CC0 low-poly asset library.
 
 Serves search, asset details, families, and ready-made scenes. The catalog and
-GLB files come from the public site (BLOCKOUT_SITE, default https://blockout-lowpoly.web.app),
+GLB files come from the public site (POLY_SITE, default https://poly.hoze.studio),
 so this package holds no models.
 
-Run:  python blockout_mcp.py [port]        (MCP at http://127.0.0.1:<port>/mcp)
+Run:  python poly_mcp.py [port]        (MCP at http://127.0.0.1:<port>/mcp)
 """
 import json
 import os
@@ -17,9 +17,9 @@ import uvicorn
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
-SITE = os.environ.get("BLOCKOUT_SITE", "https://blockout-lowpoly.web.app").rstrip("/")
+SITE = (os.environ.get("POLY_SITE") or os.environ.get("BLOCKOUT_SITE") or "https://poly.hoze.studio").rstrip("/")
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", "8792"))
-HOST = os.environ.get("BLOCKOUT_HOST", "127.0.0.1")
+HOST = os.environ.get("POLY_HOST") or os.environ.get("BLOCKOUT_HOST") or "127.0.0.1"
 CACHE_SECONDS = 600
 _cache: dict[str, Any] = {}
 
@@ -54,17 +54,17 @@ def card(i: dict) -> dict:
 
 
 mcp = MCPServer(
-    "blockout",
+    "poly",
     instructions=(
         "Free CC0 low-poly 3D assets for previz and scene building. All models are GLB, in meters, origin at the "
-        "floor center (min z = 0), front facing -Y, under 500 faces. Workflow: blockout_search_assets to find an "
-        "asset; blockout_get_asset for its size and glb_url. Whole sets: blockout_list_scenes, then blockout_get_scene."
+        "floor center (min z = 0), front facing -Y, under 500 faces. Workflow: poly_search_assets to find an "
+        "asset; poly_get_asset for its size and glb_url. Whole sets: poly_list_scenes, then poly_get_scene."
     ),
 )
 RO = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 
 
-@mcp.tool(name="blockout_search_assets", annotations=RO)
+@mcp.tool(name="poly_search_assets", annotations=RO)
 def search_assets(query: str = "", family: str | None = None, min_height_m: float | None = None,
                   max_height_m: float | None = None, limit: int = 20, offset: int = 0) -> dict[str, Any]:
     """Find assets by words (matched against id, name and family), optionally by family and height.
@@ -95,17 +95,17 @@ def search_assets(query: str = "", family: str | None = None, min_height_m: floa
     return {"total": len(out), "offset": offset, "results": [card(i) for i in page]}
 
 
-@mcp.tool(name="blockout_get_asset", annotations=RO)
+@mcp.tool(name="poly_get_asset", annotations=RO)
 def get_asset(asset_id: str) -> dict[str, Any]:
     """One asset: size, faces, params and glb_url."""
     for i in items():
         if i["id"] == asset_id:
             return {**card(i), "params": i.get("params", {}), "variants": i.get("variants"),
                     "colors": i.get("colors"), "png_url": url(i["png"])}
-    return {"error": f"unknown asset_id '{asset_id}'", "next": "blockout_search_assets to find the right id"}
+    return {"error": f"unknown asset_id '{asset_id}'", "next": "poly_search_assets to find the right id"}
 
 
-@mcp.tool(name="blockout_list_families", annotations=RO)
+@mcp.tool(name="poly_list_families", annotations=RO)
 def list_families() -> dict[str, Any]:
     """Families in the library with how many assets each has."""
     counts: dict[str, int] = {}
@@ -114,21 +114,21 @@ def list_families() -> dict[str, Any]:
     return {"families": [{"family": f, "assets": n} for f, n in sorted(counts.items())]}
 
 
-@mcp.tool(name="blockout_list_scenes", annotations=RO)
+@mcp.tool(name="poly_list_scenes", annotations=RO)
 def list_scenes() -> dict[str, Any]:
     """Ready-made scenes (a street, a café, a living room...) as one GLB each."""
     return {"scenes": [{"id": s["id"], "title": s["title"], "about": s["about"], "kit": s.get("kit"),
                         "glb_url": url(s["glb"]), "cover_url": url(s["cover"])} for s in scenes()]}
 
 
-@mcp.tool(name="blockout_get_scene", annotations=RO)
+@mcp.tool(name="poly_get_scene", annotations=RO)
 def get_scene(scene_id: str) -> dict[str, Any]:
     """One scene: its GLB url and the assets it uses."""
     for s in scenes():
         if s["id"] == scene_id:
             return {"id": s["id"], "title": s["title"], "about": s["about"], "glb_url": url(s["glb"]),
                     "cover_url": url(s["cover"]), "assets": s.get("assets", [])}
-    return {"error": f"unknown scene_id '{scene_id}'", "next": "blockout_list_scenes"}
+    return {"error": f"unknown scene_id '{scene_id}'", "next": "poly_list_scenes"}
 
 
 def build_app():
@@ -137,5 +137,5 @@ def build_app():
 
 
 if __name__ == "__main__":
-    print(f"blockout-mcp on http://{HOST}:{PORT}/mcp  (assets from {SITE})", flush=True)
+    print(f"poly-mcp on http://{HOST}:{PORT}/mcp  (assets from {SITE})", flush=True)
     uvicorn.run(build_app(), host=HOST, port=PORT, log_level="warning")
