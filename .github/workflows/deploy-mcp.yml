@@ -3,7 +3,7 @@ name: Deploy MCP server
 on:
   push:
     branches: [live]
-    paths: ["blockout_mcp.py", "requirements.txt", "Dockerfile"]
+    paths: ["poly_mcp.py", "requirements.txt", "Dockerfile"]
   workflow_dispatch:
 
 concurrency:
@@ -25,18 +25,18 @@ jobs:
 
       - name: Copy files to server
         run: |
-          tar -cz Dockerfile requirements.txt blockout_mcp.py \
+          tar -cz Dockerfile requirements.txt poly_mcp.py \
             | ssh -i ~/.ssh/id_ed25519 hoze@"${{ secrets.DEPLOY_HOST }}" \
-                'mkdir -p ~/blockout-mcp-deploy && cd ~/blockout-mcp-deploy && tar -xz'
+                'mkdir -p ~/poly-mcp-deploy && cd ~/poly-mcp-deploy && tar -xz'
 
       - name: Rebuild and restart container
         run: |
           ssh -i ~/.ssh/id_ed25519 hoze@"${{ secrets.DEPLOY_HOST }}" '
-            cd ~/blockout-mcp-deploy &&
-            docker build -t blockout-mcp . &&
-            (docker rm -f blockout-mcp || true) &&
-            docker run -d --name blockout-mcp --restart unless-stopped \
-              -p 127.0.0.1:8793:8792 blockout-mcp
+            cd ~/poly-mcp-deploy &&
+            docker build -t poly-mcp . &&
+            (docker rm -f blockout-mcp poly-mcp || true) &&
+            docker run -d --name poly-mcp --restart unless-stopped \
+              -p 127.0.0.1:8793:8792 poly-mcp
           '
 
       - name: Verify live
